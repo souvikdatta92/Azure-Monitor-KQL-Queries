@@ -1,0 +1,19 @@
+﻿# Query results and exports (can contain real server and user data)
+*.csv
+*.xlsx
+*.json
+exports/
+output/
+
+# Credentials and secrets
+*.pfx
+*.pem
+*.key
+*.env
+secrets/
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+Thumbs.db
