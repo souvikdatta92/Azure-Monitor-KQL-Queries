@@ -1,0 +1,11 @@
+// Servers with low free disk space
+// Table: Perf (Windows logical disk counter, Azure Monitor Agent or Arc-enabled servers)
+// Tune: change the threshold (percent free) and the lookback window
+let thresholdPercent = 15;
+Perf
+| where TimeGenerated > ago(1h)
+| where ObjectName == "LogicalDisk" and CounterName == "% Free Space"
+| where InstanceName != "_Total" and InstanceName !startswith "HarddiskVolume"
+| summarize FreePercent = round(avg(CounterValue), 1) by Computer, InstanceName
+| where FreePercent < thresholdPercent
+| order by FreePercent asc

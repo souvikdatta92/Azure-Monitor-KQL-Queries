@@ -1,0 +1,14 @@
+// Users with repeated failed sign-ins in the last 24 hours
+// Table: SigninLogs (needs Entra diagnostic settings sending sign-in logs to the workspace)
+// Tune: failure count threshold
+let minFailures = 5;
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType != "0"
+| summarize Failures = count(),
+            DistinctIPs = dcount(IPAddress),
+            LastFailure = max(TimeGenerated),
+            Reasons = make_set(ResultDescription, 3)
+    by UserPrincipalName
+| where Failures >= minFailures
+| order by Failures desc

@@ -1,0 +1,20 @@
+// Machines with sustained high CPU or low available memory (Windows)
+// Table: Perf
+// Tune: thresholds and window. Counters must be collected by your data collection rule
+let cpuThreshold = 90;
+let memoryMBThreshold = 500;
+let window = 30m;
+let cpu = Perf
+    | where TimeGenerated > ago(window)
+    | where ObjectName == "Processor" and CounterName == "% Processor Time" and InstanceName == "_Total"
+    | summarize AvgCpu = round(avg(CounterValue), 1) by Computer
+    | where AvgCpu > cpuThreshold;
+let memory = Perf
+    | where TimeGenerated > ago(window)
+    | where ObjectName == "Memory" and CounterName == "Available MBytes"
+    | summarize AvgAvailableMB = round(avg(CounterValue), 0) by Computer
+    | where AvgAvailableMB < memoryMBThreshold;
+cpu
+| join kind=fullouter memory on Computer
+| project Computer = coalesce(Computer, Computer1), AvgCpu, AvgAvailableMB
+| order by AvgCpu desc

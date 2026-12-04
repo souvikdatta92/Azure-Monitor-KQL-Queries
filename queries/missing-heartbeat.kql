@@ -1,0 +1,9 @@
+// Machines that stopped reporting
+// Table: Heartbeat
+// Tune: change the minutes value to match how quickly you want to know
+let silentMinutes = 60;
+Heartbeat
+| summarize LastHeartbeat = max(TimeGenerated) by Computer, OSType
+| where LastHeartbeat < ago(silentMinutes * 1m)
+| extend MinutesSilent = datetime_diff("minute", now(), LastHeartbeat)
+| order by MinutesSilent desc
